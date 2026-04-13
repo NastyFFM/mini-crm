@@ -12,7 +12,7 @@
 
 | Feature | Branch | Status | Refined | Plan | Progress | Review | Deployed |
 |---------|--------|--------|---------|------|----------|--------|----------|
-| Initial MVP | main | [ ] pending | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Initial MVP | main | [x] done | [x] | [x] | [x] | [x] | [ ] |
 
 ## Description
 Kontakte mit Tags, Notizen, letzte Interaktion. "Melde dich mal wieder"-Erinnerungen wenn du  

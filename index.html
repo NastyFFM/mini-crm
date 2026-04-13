@@ -5,42 +5,811 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mini CRM</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
-body { font-family:-apple-system,BlinkMacSystemFont,sans-serif; background:#0d0d14; color:#e0e0e0; padding:20px; min-height:100vh; }
-h1 { font-size:20px; margin-bottom:8px; }
-p { color:#888; font-size:13px; margin-bottom:20px; }
-.card { background:#1a1a2e; border-radius:8px; padding:16px; margin-bottom:12px; border:1px solid #2a2a3e; }
-button { background:#4ecdc4; color:#0d0d14; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:600; }
-button:hover { opacity:0.9; }
-input, textarea { width:100%; padding:8px; background:#13131f; border:1px solid #2a2a3e; border-radius:6px; color:#e0e0e0; font-size:13px; margin-bottom:8px; }
+:root {
+  --bg: #0d1117;
+  --bg-card: #161b22;
+  --bg-card-hover: #1c2129;
+  --text: #c9d1d9;
+  --text-dim: #8b949e;
+  --teal: #4ecdc4;
+  --border: #30363d;
+  --accent: #58a6ff;
+  --surface: #21262d;
+  --danger: #f85149;
+  --warning: #d29922;
+  --warning-bg: rgba(210,153,34,0.1);
+  --danger-bg: rgba(248,81,73,0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.badge {
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  display: none;
+}
+
+.badge.visible { display: inline-block; }
+
+.btn-primary {
+  background: var(--teal);
+  color: var(--bg);
+  border: none;
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.btn-primary:hover { opacity: 0.85; }
+
+/* Search & Filters */
+.toolbar {
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+
+.search-input:focus { border-color: var(--teal); }
+
+.tag-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-filter {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tag-filter:hover { border-color: var(--teal); color: var(--text); }
+.tag-filter.active { background: var(--teal); color: var(--bg); border-color: var(--teal); }
+
+/* Contact List */
+.contact-list {
+  padding: 8px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text-dim);
+}
+
+.empty-state p:first-child {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.empty-state p:last-child { font-size: 13px; }
+
+/* Contact Card */
+.contact-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.contact-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--teal);
+}
+
+.contact-card.overdue-warning {
+  border-left: 3px solid var(--warning);
+  background: var(--warning-bg);
+}
+
+.contact-card.overdue-danger {
+  border-left: 3px solid var(--danger);
+  background: var(--danger-bg);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.card-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.card-meta {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.card-meta .overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.card-meta .warning {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.tag {
+  background: var(--surface);
+  color: var(--text-dim);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+.card-info {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 100;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 16px;
+  overflow-y: auto;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 480px;
+  padding: 20px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.btn-close:hover { color: var(--text); }
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus { border-color: var(--teal); }
+
+.form-group textarea { resize: vertical; min-height: 60px; }
+
+.form-group .tag-input-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  min-height: 34px;
+  align-items: center;
+  cursor: text;
+}
+
+.form-group .tag-input-wrap:focus-within { border-color: var(--teal); }
+
+.form-group .tag-input-wrap .tag {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.form-group .tag-input-wrap .tag .tag-remove {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-left: 2px;
+}
+
+.form-group .tag-input-wrap .tag .tag-remove:hover { color: var(--danger); }
+
+.tag-input {
+  border: none !important;
+  background: transparent !important;
+  padding: 2px 4px !important;
+  flex: 1;
+  min-width: 60px;
+  font-size: 12px !important;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn-secondary:hover { background: var(--bg-card-hover); }
+
+.btn-danger {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn-danger:hover { background: var(--danger); color: #fff; }
+
+.btn-contacted {
+  background: transparent;
+  color: var(--teal);
+  border: 1px solid var(--teal);
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.btn-contacted:hover { background: var(--teal); color: var(--bg); }
+
+/* Responsive */
+@media (max-width: 480px) {
+  .header { padding: 12px 14px; }
+  .toolbar { padding: 10px 14px; }
+  .contact-list { padding: 6px 14px 14px; }
+  .modal { padding: 16px; }
+}
 </style>
 </head>
 <body>
-<h1>Mini CRM</h1>
-<p>Kontakte mit Tags, Notizen, letzte Interaktion. "Melde dich mal wieder"-Erinnerungen wenn du  
-  jemanden >30 Tage nicht kontaktiert hast.</p>
-<div class="card">
-  <p>Diese App wurde mit dem PulseOS App-Builder erstellt.</p>
-  <p style="margin-top:8px;">Bearbeite <code>apps/mini-crm/index.html</code> um sie anzupassen.</p>
-</div>
-<script>
-// PulseOS SDK (automatisch verfuegbar):
-// PulseOS.saveState(data)     - Zustand speichern (PUT /app/mini-crm/api/state)
-// PulseOS.loadState()         - Zustand laden (GET /app/mini-crm/api/state)
-// PulseOS.emit(name, data)    - Output an Graph senden
-// PulseOS.onInput(name, cb)   - Input von Graph empfangen
-// PulseOS.onDataChanged(cb)   - Reagiere auf externe Datenänderungen
-// PulseOS.alert(msg)          - Zeige Alert in Agent-Bar
 
-// Graph-Integration: Empfange Daten von anderen Apps
-if (window.PulseOS) {
-  PulseOS.onInput('data', function(incoming) {
-    console.log('Received graph input:', incoming);
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <h1>Mini CRM</h1>
+    <span class="badge" id="overdueBadge">0</span>
+  </div>
+  <button class="btn-primary" onclick="openModal()">+ Kontakt</button>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <input class="search-input" id="searchInput" type="text" placeholder="Suche nach Name, Email oder Tag...">
+  <div class="tag-filters" id="tagFilters"></div>
+</div>
+
+<!-- Contact List -->
+<div class="contact-list" id="contactList"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Neuer Kontakt</h2>
+      <button class="btn-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Name *</label>
+      <input type="text" id="fieldName" placeholder="Max Mustermann">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="fieldEmail" placeholder="max@example.com">
+    </div>
+    <div class="form-group">
+      <label>Telefon</label>
+      <input type="tel" id="fieldPhone" placeholder="+49 123 456789">
+    </div>
+    <div class="form-group">
+      <label>Tags (Enter zum Hinzufuegen)</label>
+      <div class="tag-input-wrap" id="tagInputWrap" onclick="document.getElementById('tagInput').focus()">
+        <input class="tag-input" id="tagInput" type="text" placeholder="Tag eingeben...">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notizen</label>
+      <textarea id="fieldNotes" placeholder="Notizen zu diesem Kontakt..."></textarea>
+    </div>
+    <div class="modal-actions" id="modalActions">
+      <button class="btn-secondary" onclick="closeModal()">Abbrechen</button>
+      <button class="btn-primary" onclick="saveContact()">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<script src="/sdk.js"></script>
+<script>
+(function() {
+  'use strict';
+
+  const API_BASE = '/app/mini-crm/api';
+  let state = { contacts: [] };
+  let editingId = null;
+  let modalTags = [];
+  let activeTagFilter = null;
+
+  // --- Data Layer ---
+
+  async function loadState() {
+    try {
+      const res = await fetch(API_BASE + '/state');
+      const data = await res.json();
+      if (data && data.contacts) {
+        state = data;
+      }
+    } catch (e) {
+      console.log('No saved state, starting fresh');
+    }
+    render();
+  }
+
+  async function saveState() {
+    try {
+      await fetch(API_BASE + '/state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state)
+      });
+      if (window.PulseOS) PulseOS.emit('state', state);
+    } catch (e) {
+      console.error('Save failed:', e);
+    }
+  }
+
+  function generateId() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9);
+  }
+
+  // --- Helpers ---
+
+  function daysSince(dateStr) {
+    if (!dateStr) return Infinity;
+    const then = new Date(dateStr);
+    const now = new Date();
+    return Math.floor((now - then) / (1000 * 60 * 60 * 24));
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return 'Nie';
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function getAllTags() {
+    const tags = new Set();
+    state.contacts.forEach(c => c.tags.forEach(t => tags.add(t)));
+    return Array.from(tags).sort();
+  }
+
+  // --- Rendering ---
+
+  function render() {
+    renderContacts();
+    renderTagFilters();
+    renderOverdueBadge();
+  }
+
+  function renderOverdueBadge() {
+    const count = state.contacts.filter(c => daysSince(c.lastInteraction) > 30).length;
+    const badge = document.getElementById('overdueBadge');
+    badge.textContent = count;
+    badge.classList.toggle('visible', count > 0);
+  }
+
+  function renderTagFilters() {
+    const tags = getAllTags();
+    const container = document.getElementById('tagFilters');
+    if (tags.length === 0) {
+      container.innerHTML = '';
+      return;
+    }
+    container.innerHTML = tags.map(tag =>
+      '<span class="tag-filter' + (activeTagFilter === tag ? ' active' : '') +
+      '" onclick="window._app.toggleTagFilter(\'' + escapeHtml(tag) + '\')">' +
+      escapeHtml(tag) + '</span>'
+    ).join('');
+  }
+
+  function renderContacts() {
+    const container = document.getElementById('contactList');
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+    let filtered = state.contacts.filter(c => {
+      if (activeTagFilter && !c.tags.includes(activeTagFilter)) return false;
+      if (query) {
+        const haystack = (c.name + ' ' + c.email + ' ' + c.tags.join(' ')).toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    });
+
+    // Sort: overdue first, then by name
+    filtered.sort((a, b) => {
+      const daysA = daysSince(a.lastInteraction);
+      const daysB = daysSince(b.lastInteraction);
+      const overdueA = daysA > 30 ? 1 : 0;
+      const overdueB = daysB > 30 ? 1 : 0;
+      if (overdueA !== overdueB) return overdueB - overdueA;
+      if (overdueA && overdueB) return daysB - daysA;
+      return a.name.localeCompare(b.name);
+    });
+
+    if (filtered.length === 0) {
+      if (state.contacts.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>&#128203;</p><p>Noch keine Kontakte. Klicke "+ Kontakt" um loszulegen.</p></div>';
+      } else {
+        container.innerHTML = '<div class="empty-state"><p>&#128269;</p><p>Keine Kontakte gefunden.</p></div>';
+      }
+      return;
+    }
+
+    container.innerHTML = filtered.map(c => {
+      const days = daysSince(c.lastInteraction);
+      let cardClass = 'contact-card';
+      let metaHtml = '';
+
+      if (days > 60) {
+        cardClass += ' overdue-danger';
+        metaHtml = '<span class="overdue">' + days + ' Tage</span>';
+      } else if (days > 30) {
+        cardClass += ' overdue-warning';
+        metaHtml = '<span class="warning">' + days + ' Tage</span>';
+      } else if (days === Infinity) {
+        metaHtml = '<span style="color:var(--text-dim)">Nie kontaktiert</span>';
+      } else {
+        metaHtml = 'vor ' + days + (days === 1 ? ' Tag' : ' Tagen');
+      }
+
+      const tagsHtml = c.tags.map(t =>
+        '<span class="tag">' + escapeHtml(t) + '</span>'
+      ).join('');
+
+      const infoItems = [];
+      if (c.email) infoItems.push(escapeHtml(c.email));
+      if (c.phone) infoItems.push(escapeHtml(c.phone));
+
+      return '<div class="' + cardClass + '" onclick="window._app.openEdit(\'' + c.id + '\')">' +
+        '<div class="card-top">' +
+          '<span class="card-name">' + escapeHtml(c.name) + '</span>' +
+          '<span class="card-meta">' + metaHtml + '</span>' +
+        '</div>' +
+        (tagsHtml ? '<div class="card-tags">' + tagsHtml + '</div>' : '') +
+        (infoItems.length ? '<div class="card-info">' + infoItems.join(' &middot; ') + '</div>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  // --- Modal ---
+
+  window.openModal = function(id) {
+    editingId = id || null;
+    modalTags = [];
+
+    if (editingId) {
+      const c = state.contacts.find(x => x.id === editingId);
+      if (!c) return;
+      document.getElementById('modalTitle').textContent = 'Kontakt bearbeiten';
+      document.getElementById('fieldName').value = c.name;
+      document.getElementById('fieldEmail').value = c.email || '';
+      document.getElementById('fieldPhone').value = c.phone || '';
+      document.getElementById('fieldNotes').value = c.notes || '';
+      modalTags = [...c.tags];
+
+      document.getElementById('modalActions').innerHTML =
+        '<button class="btn-danger" onclick="window._app.deleteContact(\'' + c.id + '\')">Loeschen</button>' +
+        '<button class="btn-contacted" onclick="window._app.markContacted(\'' + c.id + '\')">Heute kontaktiert</button>' +
+        '<button class="btn-secondary" onclick="closeModal()">Abbrechen</button>' +
+        '<button class="btn-primary" onclick="saveContact()">Speichern</button>';
+    } else {
+      document.getElementById('modalTitle').textContent = 'Neuer Kontakt';
+      document.getElementById('fieldName').value = '';
+      document.getElementById('fieldEmail').value = '';
+      document.getElementById('fieldPhone').value = '';
+      document.getElementById('fieldNotes').value = '';
+
+      document.getElementById('modalActions').innerHTML =
+        '<button class="btn-secondary" onclick="closeModal()">Abbrechen</button>' +
+        '<button class="btn-primary" onclick="saveContact()">Speichern</button>';
+    }
+
+    renderModalTags();
+    document.getElementById('modalOverlay').classList.add('open');
+    document.getElementById('fieldName').focus();
+  };
+
+  window.closeModal = function() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    editingId = null;
+    modalTags = [];
+  };
+
+  function renderModalTags() {
+    const wrap = document.getElementById('tagInputWrap');
+    const input = document.getElementById('tagInput');
+    wrap.querySelectorAll('.tag').forEach(el => el.remove());
+
+    modalTags.forEach(tag => {
+      const span = document.createElement('span');
+      span.className = 'tag';
+      span.innerHTML = escapeHtml(tag) + ' <span class="tag-remove" data-tag="' + escapeHtml(tag) + '">&times;</span>';
+      wrap.insertBefore(span, input);
+    });
+  }
+
+  // Tag input handling
+  document.getElementById('tagInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const val = this.value.trim().toLowerCase().replace(/,/g, '');
+      if (val && !modalTags.includes(val)) {
+        modalTags.push(val);
+        renderModalTags();
+      }
+      this.value = '';
+    }
+    if (e.key === 'Backspace' && !this.value && modalTags.length > 0) {
+      modalTags.pop();
+      renderModalTags();
+    }
   });
-  PulseOS.onDataChanged(function() {
-    console.log('Data changed externally, reloading...');
+
+  document.getElementById('tagInputWrap').addEventListener('click', function(e) {
+    if (e.target.classList.contains('tag-remove')) {
+      const tag = e.target.dataset.tag;
+      modalTags = modalTags.filter(t => t !== tag);
+      renderModalTags();
+    }
   });
-}
+
+  // Close modal on overlay click
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // Escape key closes modal
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // --- CRUD ---
+
+  window.saveContact = function() {
+    const name = document.getElementById('fieldName').value.trim();
+    if (!name) {
+      document.getElementById('fieldName').style.borderColor = 'var(--danger)';
+      document.getElementById('fieldName').focus();
+      return;
+    }
+
+    const email = document.getElementById('fieldEmail').value.trim();
+    const phone = document.getElementById('fieldPhone').value.trim();
+    const notes = document.getElementById('fieldNotes').value.trim();
+
+    if (editingId) {
+      const c = state.contacts.find(x => x.id === editingId);
+      if (c) {
+        c.name = name;
+        c.email = email;
+        c.phone = phone;
+        c.tags = [...modalTags];
+        c.notes = notes;
+      }
+    } else {
+      state.contacts.push({
+        id: generateId(),
+        name: name,
+        email: email,
+        phone: phone,
+        tags: [...modalTags],
+        notes: notes,
+        lastInteraction: new Date().toISOString().slice(0, 10),
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+    }
+
+    saveState();
+    closeModal();
+    render();
+  };
+
+  // Reset border color on input
+  document.getElementById('fieldName').addEventListener('input', function() {
+    this.style.borderColor = '';
+  });
+
+  // --- Public API for inline handlers ---
+
+  window._app = {
+    openEdit: function(id) {
+      openModal(id);
+    },
+
+    deleteContact: function(id) {
+      if (!confirm('Kontakt wirklich loeschen?')) return;
+      state.contacts = state.contacts.filter(c => c.id !== id);
+      saveState();
+      closeModal();
+      render();
+    },
+
+    markContacted: function(id) {
+      const c = state.contacts.find(x => x.id === id);
+      if (c) {
+        c.lastInteraction = new Date().toISOString().slice(0, 10);
+        saveState();
+        closeModal();
+        render();
+      }
+    },
+
+    toggleTagFilter: function(tag) {
+      activeTagFilter = activeTagFilter === tag ? null : tag;
+      render();
+    }
+  };
+
+  // --- Search ---
+
+  document.getElementById('searchInput').addEventListener('input', function() {
+    renderContacts();
+  });
+
+  // --- PulseOS Integration ---
+
+  if (window.PulseOS) {
+    PulseOS.onInput('data', function(incoming) {
+      if (incoming && incoming.contacts) {
+        incoming.contacts.forEach(function(c) {
+          if (!state.contacts.find(x => x.id === c.id)) {
+            state.contacts.push(c);
+          }
+        });
+        saveState();
+        render();
+      }
+    });
+
+    PulseOS.onDataChanged(function() {
+      loadState();
+    });
+  }
+
+  // --- Init ---
+
+  loadState();
+
+})();
 </script>
 </body>
 </html>
